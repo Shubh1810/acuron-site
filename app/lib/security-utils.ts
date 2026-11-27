@@ -32,8 +32,22 @@ export function sanitizeInput(input: string, maxLength: number = 1000): string {
   return input
     .trim()
     .slice(0, maxLength)
-    .replace(/[\x00-\x1F\x7F]/g, '') // Remove control characters
-    .replace(/\r\n|\r|\n/g, '\n'); // Normalize line endings
+    .replace(/\r\n|\r/g, '\n') // Normalize line endings first
+    .replace(/[\x00-\x09\x0B-\x1F\x7F]/g, ''); // Remove control characters, keeping \n
+}
+
+// Prevent spreadsheet formula injection: Google Sheets evaluates cells that start
+// with = + - @ as formulas. A leading apostrophe forces plain text and is not displayed.
+export function escapeSpreadsheetValue(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+}
+
+// Client IP for rate limiting. x-forwarded-for can be a comma-separated chain;
+// the first entry is the original client (Vercel sets this header).
+export function getClientIp(headers: Headers): string {
+  const forwarded = headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return headers.get('x-real-ip')?.trim() || 'unknown';
 }
 
 // Validate contact form data
@@ -96,17 +110,19 @@ export function validateContactForm(data: any): ContactFormValidation {
     isValid: true,
     errors: [],
     sanitizedData: {
-      name: sanitizeInput(data.name.trim(), 100),
-      organization: sanitizeInput(data.organization.trim(), 200),
+      name: escapeSpreadsheetValue(sanitizeInput(data.name.trim(), 100)),
+      organization: escapeSpreadsheetValue(sanitizeInput(data.organization.trim(), 200)),
       email: data.email.trim().toLowerCase(),
       phone: data.phone ? sanitizeInput(data.phone.trim(), 20) : '',
-      productInterest: data.productInterest ? sanitizeInput(data.productInterest.trim(), 100) : '',
-      message: data.message ? sanitizeInput(data.message.trim(), 5000) : '',
+      productInterest: data.productInterest ? escapeSpreadsheetValue(sanitizeInput(data.productInterest.trim(), 100)) : '',
+      message: data.message ? escapeSpreadsheetValue(sanitizeInput(data.message.trim(), 5000)) : '',
     }
   };
 }
 
-// Rate limiting helper (simple in-memory store for development)
+// Rate limiting helper. In-memory: on serverless (Vercel) each instance has its own
+// store, so this is a best-effort guard, not a hard limit. Use a shared store
+// (e.g. Upstash Redis) if abuse becomes a real problem.
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 
 export function checkRateLimit(identifier: string, maxRequests: number = 5, windowMs: number = 60000): boolean {

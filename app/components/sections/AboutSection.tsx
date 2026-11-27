@@ -72,7 +72,7 @@ const AboutUsSection = () => {
   );
 
   return (
-    <section className="relative w-full py-8 sm:py-12 lg:py-16 overflow-hidden">
+    <section id="about-us-section" className="relative w-full py-8 sm:py-12 lg:py-16 overflow-hidden">
       {/* Background: whychoose.jpeg fitted to section */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
         <Image

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { validateContactForm, checkRateLimit } from '../../lib/security-utils';
+import { validateContactForm, checkRateLimit, getClientIp } from '../../lib/security-utils';
 
 interface ContactFormData {
   formType: string;
@@ -54,7 +54,7 @@ async function sendToGoogleSheets(data: ContactFormData) {
     if (response.ok) {
       try {
         const result = JSON.parse(responseText);
-        console.log('✅ Successfully saved to Google Sheets:', result);
+        console.log('✅ Successfully saved to Google Sheets');
         return { success: true, data: result };
       } catch {
         console.log('✅ Successfully saved to Google Sheets');
@@ -91,7 +91,6 @@ ${data.message || 'No additional message'}
 📍 *Source:* ${data.source}`;
 
     const whatsappLink = `https://wa.me/${whatsappPhoneNumber}?text=${encodeURIComponent(message)}`;
-  console.log('📱 WhatsApp notification link:', whatsappLink);
   
   return whatsappLink;
 }
@@ -99,12 +98,10 @@ ${data.message || 'No additional message'}
 export async function POST(request: NextRequest) {
   try {
     // Get client IP for rate limiting
-    const clientIP = request.headers.get('x-forwarded-for') || 
-                    request.headers.get('x-real-ip') || 
-                    'unknown';
+    const clientIP = getClientIp(request.headers);
 
     // Rate limiting: 5 requests per minute per IP
-    if (!checkRateLimit(clientIP, 5, 60000)) {
+    if (!checkRateLimit(`contact:${clientIP}`, 5, 60000)) {
       console.warn(`⚠️ Rate limit exceeded for IP: ${clientIP}`);
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
@@ -112,8 +109,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    console.log('📨 Received contact form submission from IP:', clientIP);
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
 
     // Comprehensive input validation and sanitization
     const validation = validateContactForm(body);

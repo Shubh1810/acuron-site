@@ -14,7 +14,7 @@ import Footer from "../components/sections/Footer";
 import NewsletterModal from "../components/NewsletterModal";
 import CountrySelector from "../components/CountrySelector";
 import { allProducts } from "../lib/productData";
-import { useNewsletterModalTrigger } from "../lib/modalEvents";
+import { subscribeToNewsletterModal } from "../lib/modalEvents";
 import { useCountryStore } from "../../lib/store";
 import { triggerNewsletterModal } from "../lib/modalEvents";
 
@@ -439,7 +439,7 @@ function ProductsContent() {
 
   // Set up newsletter modal trigger
   useEffect(() => {
-    const cleanup = useNewsletterModalTrigger(() => {
+    const cleanup = subscribeToNewsletterModal(() => {
       setIsNewsletterModalOpen(true);
     });
     

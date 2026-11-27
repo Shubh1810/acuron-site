@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { absoluteUrl } from '../../lib/site';
 
 interface BreadcrumbItem {
   label: string;
@@ -18,7 +19,7 @@ export default function Breadcrumbs({ items, className = '' }: BreadcrumbsProps)
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      ...(item.href && { item: `https://acuron.in${item.href}` })
+      ...(item.href && { item: absoluteUrl(item.href) })
     }))
   };
 

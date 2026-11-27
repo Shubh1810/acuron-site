@@ -6,7 +6,7 @@ import Image from "next/image";
 import WhiteGridBackground from "../components/ui/white-grid-background";
 import Footer from "../components/sections/Footer";
 import NewsletterModal from "../components/NewsletterModal";
-import { useNewsletterModalTrigger } from "../lib/modalEvents";
+import { subscribeToNewsletterModal } from "../lib/modalEvents";
 
 export default function ServicesPage() {
   const [expandedService, setExpandedService] = useState<number | null>(null);
@@ -33,7 +33,7 @@ export default function ServicesPage() {
 
   // Set up newsletter modal trigger
   useEffect(() => {
-    const cleanup = useNewsletterModalTrigger(() => {
+    const cleanup = subscribeToNewsletterModal(() => {
       setIsNewsletterModalOpen(true);
     });
     

@@ -1,10 +1,20 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
+import { checkRateLimit, getClientIp } from '../../lib/security-utils';
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '',
-});
+// Abuse limits: every request costs OpenAI tokens, so cap size and frequency
+const MAX_MESSAGE_CHARS = 1000;
+const MAX_HISTORY_MESSAGES = 10;
+const MAX_HISTORY_MESSAGE_CHARS = 2000;
+const RATE_LIMIT_REQUESTS = 15;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+// Created lazily so a missing key doesn't break the build or other routes
+let openai: OpenAI | null = null;
+function getOpenAI(): OpenAI {
+  if (!openai) openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  return openai;
+}
 
 // Define the expected request body structure
 interface ChatRequestBody {
@@ -21,8 +31,29 @@ export const dynamic = 'force-dynamic'; // Ensures the route is not statically e
 
 export async function POST(request: Request) {
   try {
-    const body: ChatRequestBody = await request.json();
-    const { message, conversation } = body;
+    const clientIP = getClientIp(request.headers);
+    if (!checkRateLimit(`chat:${clientIP}`, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_MS)) {
+      return NextResponse.json<ChatResponseBody>(
+        { reply: "You're sending messages too quickly. Please wait a minute, or contact our sales team at +91 98200 72148 / sales@acuron.in." },
+        { status: 429 }
+      );
+    }
+
+    const body = (await request.json().catch(() => null)) as Partial<ChatRequestBody> | null;
+    const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    if (!message || message.length > MAX_MESSAGE_CHARS) {
+      return NextResponse.json<ChatResponseBody>(
+        { reply: `Please send a message between 1 and ${MAX_MESSAGE_CHARS} characters.` },
+        { status: 400 }
+      );
+    }
+
+    // Keep only well-formed, recent history, truncated per message
+    const conversation = (Array.isArray(body?.conversation) ? body.conversation : [])
+      .filter((msg): msg is ChatRequestBody['conversation'][number] =>
+        !!msg && (msg.type === 'user' || msg.type === 'bot') && typeof msg.content === 'string')
+      .slice(-MAX_HISTORY_MESSAGES)
+      .map(msg => ({ ...msg, content: msg.content.slice(0, MAX_HISTORY_MESSAGE_CHARS) }));
 
     // Check if OpenAI API key is configured
     if (!process.env.OPENAI_API_KEY) {
@@ -70,10 +101,8 @@ export async function POST(request: Request) {
       }
     ];
 
-    console.log('Sending request to OpenAI with message:', message);
-
-    // Call OpenAI API
-    const completion = await openai.chat.completions.create({
+    // Call OpenAI API (message content is intentionally not logged)
+    const completion = await getOpenAI().chat.completions.create({
       model: 'gpt-4.1-nano-2025-04-14',
       messages: messages,
       max_tokens: 500,
@@ -81,8 +110,6 @@ export async function POST(request: Request) {
     });
 
     const gptReply = completion.choices[0]?.message?.content || 'I apologize, but I encountered an issue. Please contact our sales team at +91 98200 72148 for assistance.';
-
-    console.log('OpenAI response:', gptReply);
 
     return NextResponse.json<ChatResponseBody>({ reply: gptReply });
 

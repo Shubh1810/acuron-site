@@ -1,6 +1,7 @@
 // SEO utilities for consistent metadata and schema markup
 
 import { Metadata } from 'next';
+import { SITE_URL, absoluteUrl } from './site';
 
 export interface SEOMetadata {
   title: string;
@@ -11,13 +12,10 @@ export interface SEOMetadata {
   type?: 'website' | 'article' | 'product';
 }
 
-// Base URL for the site
-const BASE_URL = 'https://acuron-site.vercel.app';
 
 // Generate canonical URL for a given path
 export function generateCanonicalUrl(path: string = ''): string {
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${BASE_URL}${cleanPath}`;
+  return absoluteUrl(path);
 }
 
 // Generate page-specific metadata
@@ -41,6 +39,9 @@ export function generatePageMetadata({
     description,
     // Use only 3-5 focused keywords per page instead of keyword stuffing
     keywords: keywords?.slice(0, 5).join(', '),
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: `${title} | Acuron Products India`,
       description,
@@ -124,7 +125,7 @@ export function generateArticleSchema(article: {
       name: 'Acuron Products India',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://acuron.in/favicon-og.jpeg'
+        url: `${SITE_URL}/favicon-og.jpeg`
       }
     },
     datePublished: article.datePublished || new Date().toISOString(),
@@ -161,7 +162,7 @@ export function generateBreadcrumbSchema(items: { name: string; url?: string }[]
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      ...(item.url && { item: `https://acuron.in${item.url}` })
+      ...(item.url && { item: absoluteUrl(item.url) })
     }))
   };
 } 

@@ -24,9 +24,7 @@ export default function DistributionSection() {
       observer.observe(sectionRef.current);
     }
 
-    return () => {
-      if (sectionRef.current) observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
   // Localization Helper

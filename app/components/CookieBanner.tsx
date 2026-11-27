@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Shield, Settings, BarChart3, Target, Cookie } from 'lucide-react';
 import { useCountryStore } from '../../lib/store';
+import { applyAnalyticsConsent, CONSENT_STORAGE_KEY } from '../lib/analytics-consent';
 
 interface CookieBannerProps {
   className?: string;
@@ -163,7 +164,7 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
 
   // Check if user has already made a choice
   useEffect(() => {
-    const consent = localStorage.getItem('acuron-cookie-consent');
+    const consent = localStorage.getItem(CONSENT_STORAGE_KEY);
     if (!consent) {
       setIsVisible(true);
     }
@@ -178,7 +179,7 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
       timestamp: Date.now()
     };
     
-    localStorage.setItem('acuron-cookie-consent', JSON.stringify(allAccepted));
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(allAccepted));
     
     // Enable all scripts
     enableAnalytics();
@@ -197,7 +198,7 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
       timestamp: Date.now()
     };
     
-    localStorage.setItem('acuron-cookie-consent', JSON.stringify(onlyEssential));
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(onlyEssential));
     
     // Disable non-essential scripts
     disableAnalytics();
@@ -213,7 +214,7 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
       timestamp: Date.now()
     };
     
-    localStorage.setItem('acuron-cookie-consent', JSON.stringify(customPreferences));
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(customPreferences));
     
     // Apply preferences
     if (preferences.analytics) {
@@ -242,6 +243,7 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
   };
 
   const enableAnalytics = () => {
+    applyAnalyticsConsent(true);
     // Enable Google Analytics or other analytics
     if (typeof window !== 'undefined' && (window as any).gtag) {
       (window as any).gtag('consent', 'update', {
@@ -265,11 +267,11 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
     // Enable functional cookies (language preferences, UI customizations, etc.)
     if (typeof window !== 'undefined') {
       // Enable functional features like chat widgets, social media embeds, etc.
-      console.log('Functional cookies enabled');
     }
   };
 
   const disableAnalytics = () => {
+    applyAnalyticsConsent(false);
     if (typeof window !== 'undefined' && (window as any).gtag) {
       (window as any).gtag('consent', 'update', {
         'analytics_storage': 'denied'
@@ -290,7 +292,6 @@ export default function CookieBanner({ className = '' }: CookieBannerProps) {
   const disableFunctional = () => {
     if (typeof window !== 'undefined') {
       // Disable functional features
-      console.log('Functional cookies disabled');
     }
   };
 

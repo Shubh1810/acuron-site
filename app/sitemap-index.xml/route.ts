@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
+import { SITE_URL } from '../lib/site'
 
 export async function GET() {
-  const baseUrl = 'https://acuron-site.vercel.app'
-  
+  const baseUrl = SITE_URL
+
   const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>

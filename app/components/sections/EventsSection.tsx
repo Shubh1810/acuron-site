@@ -192,7 +192,7 @@ export default function EventsSection() {
   };
 
   return (
-    <section className="bg-white py-14 sm:py-24 px-3 sm:px-6 md:px-12 w-full overflow-hidden">
+    <section id="events-section" className="bg-white py-14 sm:py-24 px-3 sm:px-6 md:px-12 w-full overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-20 items-center">
           

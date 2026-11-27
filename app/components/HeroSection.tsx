@@ -7,7 +7,7 @@ import { Download } from 'lucide-react';
 import { ColourfulText } from './ui/colorful-text';
 import { useCountryStore } from '../../lib/store';
 import NewsletterModal from './NewsletterModal';
-import { useNewsletterModalTrigger } from '../lib/modalEvents';
+import { subscribeToNewsletterModal } from '../lib/modalEvents';
 
 interface HeroSectionProps {
   title: string;
@@ -24,7 +24,7 @@ const HeroSection: FC<HeroSectionProps> = ({ title, subtitle, ctaText, ctaLink }
   const { selectedCountry } = useCountryStore();
 
   useEffect(() => {
-    const cleanup = useNewsletterModalTrigger(() => {
+    const cleanup = subscribeToNewsletterModal(() => {
       setIsNewsletterModalOpen(true);
     });
     return cleanup;

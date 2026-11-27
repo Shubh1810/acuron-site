@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider } from '@posthog/react';
 import React, { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { applyAnalyticsConsent, hasAnalyticsConsent } from '../lib/analytics-consent';
 
 /**
  * PostHog Provider Component
@@ -56,10 +57,11 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
       capture_pageview: false, // We'll handle this manually for better control
       
       // Session recording configuration
+      // Never record network headers/bodies: contact & newsletter requests carry personal data
       session_recording: {
         recordCrossOriginIframes: false,
-        recordHeaders: true,
-        recordBody: true,
+        recordHeaders: false,
+        recordBody: false,
       },
       
       // Performance monitoring
@@ -70,12 +72,15 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
         featureFlags: {},
       },
       
-      // Privacy settings
+      // Privacy settings: nothing is captured until the visitor accepts analytics
+      // cookies in CookieBanner (see app/lib/analytics-consent.ts)
       respect_dnt: true, // Respect Do Not Track browser setting
-      opt_out_capturing_by_default: false,
+      opt_out_capturing_by_default: true,
       
       // Advanced options
       loaded: (ph) => {
+        // Sync with a consent choice made on a previous visit
+        applyAnalyticsConsent(hasAnalyticsConsent());
         // This callback runs after PostHog is fully loaded
         if (process.env.NODE_ENV === 'development') {
           console.log('PostHog initialized successfully');

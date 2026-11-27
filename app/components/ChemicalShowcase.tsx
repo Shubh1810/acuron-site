@@ -122,7 +122,7 @@ const ChemicalShowcase: React.FC = () => {
                     onError={(e) => {
                       // Fallback to placeholder if image doesn't exist
                       const target = e.target as HTMLImageElement;
-                      target.src = '/placeholder.png';
+                      target.src = '/placeholder.svg';
                     }}
                   />
                   {/* Overlay */}

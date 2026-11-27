@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
 import { useCountryStore, countries, Country } from '../../lib/store'; // Adjusted import path
 
 // Interface Country is now imported from store.ts
 // const countries array is now imported from store.ts
+
+// Flag emoji from ISO 3166 code (e.g. 'in' -> 🇮🇳). The /flags/*.png images never existed.
+const flagEmoji = (code: string) =>
+  String.fromCodePoint(...code.toUpperCase().split('').map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 
 const CountrySelector = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,14 +38,8 @@ const CountrySelector = () => {
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <div className="w-5 h-3.5 overflow-hidden rounded-sm hover:opacity-80 transition-opacity duration-300">
-          <Image 
-            src={`/flags/${selectedCountry.code}.png`}
-            alt={selectedCountry.name}
-            width={20} 
-            height={14}
-            className="object-cover w-full h-full"
-          />
+        <div className="w-5 h-3.5 flex items-center justify-center text-sm leading-none hover:opacity-80 transition-opacity duration-300">
+          <span role="img" aria-label={selectedCountry.name}>{flagEmoji(selectedCountry.code)}</span>
         </div>
       </button>
 
@@ -60,14 +57,8 @@ const CountrySelector = () => {
                   selectedCountry.code === country.code ? 'bg-gray-50 text-teal-700' : 'text-gray-700'
                 }`}
               >
-                <div className="w-5 h-3.5 overflow-hidden rounded-sm mr-3">
-                  <Image 
-                    src={`/flags/${country.code}.png`}
-                    alt={country.name}
-                    width={20} 
-                    height={14}
-                    className="object-cover w-full h-full"
-                  />
+                <div className="w-5 h-3.5 flex items-center justify-center text-sm leading-none mr-3" aria-hidden="true">
+                  {flagEmoji(country.code)}
                 </div>
                 <span>{country.name}</span>
               </button>

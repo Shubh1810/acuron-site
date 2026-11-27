@@ -19,7 +19,7 @@ const FoodProcessingShowcase: React.FC = () => {
       id: 'food-coveralls',
       name: 'Food Processing Coveralls',
       description: 'Premium protective coveralls designed specifically for food processing environments',
-      image: '/products/coverall-white.jpg',
+      image: '/products/coverall.jpg',
       features: ['Lint-Free Design', 'Breathable Fabric', 'Custom Sizes'],
       price: 'Contact for Quote'
     },
@@ -27,7 +27,7 @@ const FoodProcessingShowcase: React.FC = () => {
       id: 'food-hairnets',
       name: 'Food Industry Hair Nets & Caps',
       description: 'Disposable hair protection ensuring contamination-free food processing',
-      image: '/products/bouffant-cap.jpg',
+      image: '/products/cap.jpeg',
       features: ['Non-Shedding', 'Elastic Fit', 'Bulk Packaging'],
       price: 'Contact for Quote'
     }
@@ -122,7 +122,7 @@ const FoodProcessingShowcase: React.FC = () => {
                     onError={(e) => {
                       // Fallback to placeholder if image doesn't exist
                       const target = e.target as HTMLImageElement;
-                      target.src = '/placeholder.png';
+                      target.src = '/placeholder.svg';
                     }}
                   />
                   {/* Overlay */}

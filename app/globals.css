@@ -277,7 +277,7 @@ input:focus {
 
 /* Lato Bold Font */
 .lato-regular {
-  font-family: "Lato", sans-serif;
+  font-family: var(--font-lato), "Lato", sans-serif;
   font-weight: 700;
   font-style: normal;
 }

@@ -6,7 +6,8 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === 'development' ? true : false,  // Enable optimization for production builds
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
-    domains: ['cdn.builder.io'], // Add other domains if needed
+    // `images.domains` is deprecated; remotePatterns is the replacement
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.builder.io' }],
     formats: ['image/webp', 'image/avif'], // Modern formats for better compression
     minimumCacheTTL: 60, // Cache images for better performance
   },
@@ -27,10 +28,6 @@ const nextConfig = {
           {
             key: 'Referrer-Policy',
             value: 'strict-origin-when-cross-origin'
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block'
           },
           {
             key: 'Permissions-Policy',

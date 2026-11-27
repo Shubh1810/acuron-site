@@ -7,7 +7,7 @@ export const triggerNewsletterModal = () => {
   window.dispatchEvent(event);
 };
 
-export const useNewsletterModalTrigger = (callback: () => void) => {
+export const subscribeToNewsletterModal = (callback: () => void) => {
   const handleEvent = () => {
     callback();
   };

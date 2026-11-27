@@ -1,13 +1,13 @@
 import React from 'react';
 import type { Metadata } from 'next'
-import { Inter, Montserrat, Oswald, Playfair_Display, Roboto, Rubik, Ubuntu } from 'next/font/google'
+import { Inter, Lato, Montserrat, Oswald, Playfair_Display, Roboto, Rubik, Ubuntu } from 'next/font/google'
 import './globals.css'
-import CacheCleanupClient from './lib/CacheCleanupClient';
+import { SITE_URL } from './lib/site';
 import { Analytics } from "@vercel/analytics/react"
 import ChatbotWidget from './components/ChatbotWidget'
 import WhatsAppWidget from './components/WhatsAppWidget'
 import CookieBanner from './components/CookieBanner'
-// PostHog temporarily disabled - configure NEXT_PUBLIC_POSTHOG_KEY to enable
+// PostHog only initialises when NEXT_PUBLIC_POSTHOG_KEY is set, and only captures after cookie consent
 import { PostHogProvider, PostHogPageView } from './providers/PostHogProvider'
 import { PostHogErrorBoundary } from './components/PostHogErrorBoundary'
 
@@ -43,6 +43,14 @@ const oswald = Oswald({
   variable: '--font-oswald',
 })
 
+// Lato was previously loaded via a render-blocking Google Fonts <link>; same weights/styles, now self-hosted
+const lato = Lato({
+  weight: ['100', '300', '400', '700', '900'],
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-lato',
+})
+
 const ubuntu = Ubuntu({
   weight: ['400', '500', '700'],
   subsets: ['latin'],
@@ -55,8 +63,8 @@ export const metadata: Metadata = {
     template: '%s | Acuron Products India'
   },
   description: 'Acuron Products - Leading manufacturer of surgical supplies, surgical wear, 3 ply masks, N95 masks, surgical gowns, bouffant caps, razors, and medical equipment. Wide distribution network across India with exports globally. ISO certified Primawear & Shi Mediwear quality.',
-  metadataBase: new URL('https://acuron.in'),
-  authors: [{ name: 'Acuron Products India', url: 'https://acuron.in' }],
+  metadataBase: new URL(SITE_URL),
+  authors: [{ name: 'Acuron Products India', url: SITE_URL }],
   creator: 'Acuron Products India',
   publisher: 'Acuron Products India',
   robots: {
@@ -73,7 +81,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://acuron.in',
+    url: SITE_URL,
     siteName: 'Acuron Products India',
     title: 'Acuron Products India | Surgical Wear, Medical Supplies & PPE Manufacturer',
     description: 'Leading manufacturer of surgical wear, 3 ply masks, N95 masks, surgical gowns, bouffant caps, and medical equipment. Wide distribution network across India with global exports. Primawear & Shi Mediwear quality.',
@@ -81,7 +89,7 @@ export const metadata: Metadata = {
       {
         url: '/og-image.jpg',
         width: 1200,
-        height: 630,
+        height: 1200,
         alt: 'Acuron Products India - Surgical Wear & Medical Supplies Manufacturer',
       }
     ],
@@ -116,8 +124,8 @@ export default function RootLayout({
     '@type': 'Organization',
     name: 'Acuron Products India',
     alternateName: ['Acuron', 'Primawear', 'Shi Mediwear'],
-    url: 'https://acuron.in',
-    logo: 'https://acuron.in/logo.png',
+    url: SITE_URL,
+    logo: `${SITE_URL}/favicon-og.jpeg`,
     description: 'Leading manufacturer of surgical wear, surgical supplies, 3 ply masks, N95 masks, surgical gowns, bouffant caps, razors, and medical equipment with wide distribution network across India and exports globally.',
     foundingDate: '2010',
     slogan: 'Revolutionizing Medical Supply with Precision & Care',
@@ -254,12 +262,6 @@ export default function RootLayout({
   return (
     <html lang="en-IN">
       <head>
-        <link rel="preload" href="/logo.png" as="image" />
-        <link rel="preload" href="/hero-bg.webp" as="image" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet" />
-        {/* Canonical URL should be dynamic per page - implement in individual page components */}
         <meta name="geo.region" content="IN-MH" />
         <meta name="geo.placename" content="Bhiwandi, Maharashtra" />
         <meta name="geo.position" content="19.2952;73.0543" />
@@ -269,22 +271,21 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <PostHogProvider>
-        <body 
-          className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${roboto.variable} ${rubik.variable} ${oswald.variable} ${ubuntu.variable} font-sans w-full max-w-[100vw] overflow-x-hidden`}
-          suppressHydrationWarning={true} // Suppress hydration warnings caused by browser extensions (Grammarly, etc.)
-        >
+      <body
+        className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${roboto.variable} ${rubik.variable} ${oswald.variable} ${ubuntu.variable} ${lato.variable} font-sans w-full max-w-[100vw] overflow-x-hidden`}
+        suppressHydrationWarning={true} // Suppress hydration warnings caused by browser extensions (Grammarly, etc.)
+      >
+        <PostHogProvider>
           <PostHogErrorBoundary>
             <PostHogPageView />
-            <CacheCleanupClient />
             {children}
             <ChatbotWidget />
             <WhatsAppWidget />
             <CookieBanner />
             <Analytics />
           </PostHogErrorBoundary>
-        </body>
-      </PostHogProvider>
+        </PostHogProvider>
+      </body>
     </html>
   )
 } 

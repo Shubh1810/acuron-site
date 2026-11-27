@@ -27,11 +27,7 @@ export default function TendersSection() {
       observer.observe(tendersRef.current);
     }
 
-    return () => {
-      if (tendersRef.current) {
-        observer.unobserve(tendersRef.current);
-      }
-    };
+    return () => observer.disconnect();
   }, []);
 
   // Get localized content based on selected country

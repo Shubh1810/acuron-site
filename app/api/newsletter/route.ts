@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit } from '../../lib/security-utils';
+import { checkRateLimit, escapeSpreadsheetValue, getClientIp } from '../../lib/security-utils';
 
 interface NewsletterFormData {
   formType: string;
@@ -44,10 +44,10 @@ function validateNewsletterForm(data: any): { isValid: boolean; errors?: string[
 
   // Sanitize all inputs
   const sanitizedData = {
-    name: sanitizeInput(data.name),
+    name: escapeSpreadsheetValue(sanitizeInput(data.name)),
     email: sanitizeInput(data.email),
-    phone: data.phone ? sanitizeInput(data.phone) : '',
-    company: data.company ? sanitizeInput(data.company) : '',
+    phone: typeof data.phone === 'string' ? sanitizeInput(data.phone) : '',
+    company: typeof data.company === 'string' ? escapeSpreadsheetValue(sanitizeInput(data.company)) : '',
   };
 
   return { isValid: true, sanitizedData };
@@ -92,7 +92,7 @@ async function sendToGoogleSheets(data: NewsletterFormData) {
     if (response.ok) {
       try {
         const result = JSON.parse(responseText);
-        console.log('✅ Successfully saved newsletter signup to Google Sheets:', result);
+        console.log('✅ Successfully saved newsletter signup to Google Sheets');
         return { success: true, data: result };
       } catch {
         console.log('✅ Successfully saved newsletter signup to Google Sheets');
@@ -119,12 +119,10 @@ function getCatalogDownloadLink(): string {
 export async function POST(request: NextRequest) {
   try {
     // Get client IP for rate limiting
-    const clientIP = request.headers.get('x-forwarded-for') || 
-                    request.headers.get('x-real-ip') || 
-                    'unknown';
+    const clientIP = getClientIp(request.headers);
 
     // Rate limiting: 3 requests per 5 minutes per IP (stricter for newsletter)
-    if (!checkRateLimit(clientIP, 3, 300000)) {
+    if (!checkRateLimit(`newsletter:${clientIP}`, 3, 300000)) {
       console.warn(`⚠️ Rate limit exceeded for newsletter signup from IP: ${clientIP}`);
       return NextResponse.json(
         { error: 'Too many signup attempts. Please try again later.' },
@@ -132,8 +130,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    console.log('📧 Received newsletter signup from IP:', clientIP);
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
 
     // Validate and sanitize input
     const validation = validateNewsletterForm(body);
